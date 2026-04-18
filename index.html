@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SmartCart - Calculadora de Compras</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+    animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.header h2 {
+    color: white;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.header p {
+    color: #a0aec0;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* Content */
+.content {
+    padding: 24px 20px;
+}
+
+/* Botões principais */
+.button-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, #4299e1, #2b6cb0);
+    border: none;
+    padding: 14px;
+    border-radius: 60px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 10px rgba(66,153,225,0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(66,153,225,0.4);
+}
+
+.btn-secondary {
+    flex: 1;
+    background: linear-gradient(135deg, #718096, #4a5568);
+    border: none;
+    padding: 14px;
+    border-radius: 60px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #4a5568, #2d3748);
+    transform: translateY(-2px);
+}
+
+.btn-add {
+    background: linear-gradient(135deg, #48bb78, #2f855a);
+    border: none;
+    padding: 14px 20px;
+    border-radius: 60px;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+    width: 100%;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 10px rgba(72,187,120,0.3);
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.btn-clear {
+    background: transparent;
+    border: 1.5px solid #e53e3e;
+    padding: 10px 16px;
+    border-radius: 40px;
+    color: #e53e3e;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+    margin-top: 16px;
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-clear:hover {
+    background: #e53e3e;
+    color: white;
+}
+
+/* Leitor QR Code */
+.reader-container {
+    background: #f7fafc;
+    border-radius: 24px;
+    padding: 12px;
+    margin-bottom: 28px;
+    border: 2px dashed #cbd5e0;
+    transition: all 0.2s;
+}
+
+.reader-container.active {
+    border-color: #4299e1;
+    background: #ebf8ff;
+}
+
+#reader {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Formulário */
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    font-size: 15px;
+    transition: all 0.2s;
+    background: white;
+    font-family: inherit;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66,153,225,0.2);
+}
+
+.double-group {
+    display: flex;
+    gap: 12px;
+}
+
+.double-group .form-group {
+    flex: 1;
+}
+
+/* Lista de produtos */
+.lista-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 24px 0 12px 0;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.lista-header h3 {
+    font-size: 18px;
+    color: #2d3748;
+}
+
+.produtos-count {
+    font-size: 13px;
+    background: #edf2f7;
+    padding: 4px 12px;
+    border-radius: 20px;
+    color: #4a5568;
+}
+
+.lista {
+    max-height: 320px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    padding-right: 4px;
+}
+
+.item {
+    background: #f7fafc;
+    border-radius: 20px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-left: 4px solid #4299e1;
+    transition: 0.2s;
+    animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.item-nome {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1a202c;
+}
+
+.item-remove {
+    background: #fed7d7;
+    border: none;
+    color: #c53030;
+    width: 28px;
+    height: 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.item-remove:hover {
+    background: #e53e3e;
+    color: white;
+    transform: scale(1.05);
+}
+
+.item-details {
+    font-size: 13px;
+    color: #4a5568;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.item-details span {
+    background: #edf2f7;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.item-subtotal {
+    font-weight: 700;
+    color: #2b6cb0;
+    font-size: 15px;
+    margin-top: 8px;
+    text-align: right;
+}
+
+/* Total */
+.total-card {
+    background: linear-gradient(135deg, #2d3748, #1a202c);
+    border-radius: 24px;
+    padding: 20px;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.total-label {
+    color: #a0aec0;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.total-value {
+    font-size: 36px;
+    font-weight: 800;
+    color: white;
+    margin-top: 6px;
+    word-break: break-word;
+}
+
+/* Status camera */
+.camera-status {
+    font-size: 12px;
+    text-align: center;
+    margin-top: 8px;
+    color: #718096;
+}
+
+/* Scrollbar */
+.lista::-webkit-scrollbar {
+    width: 6px;
+}
+
+.lista::-webkit-scrollbar-track {
+    background: #edf2f7;
+    border-radius: 10px;
+}
+
+.lista::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 10px;
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+    body {
+        padding: 12px;
+    }
+    .content {
+        padding: 20px 16px;
+    }
+    .double-group {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>
+            🛒 SmartCart
+        </h2>
+        <p>Leitura de código | Compras inteligentes</p>
+    </div>
+
+    <div class="content">
+        <!-- Ações da câmera -->
+        <div class="button-group">
+            <button class="btn-primary" id="startCamBtn">📷 Iniciar Leitor</button>
+            <button class="btn-secondary" id="stopCamBtn">⛔ Parar Leitura</button>
+        </div>
+
+        <!-- Leitor QR Code -->
+        <div class="reader-container" id="readerContainer">
+            <div id="reader"></div>
+            <div class="camera-status" id="cameraStatus">📱 Câmera inativa</div>
+        </div>
+
+        <!-- Formulário de produto -->
+        <h3 style="margin-bottom: 16px; color:#2d3748;">➕ Novo item</h3>
+        
+        <div class="form-group">
+            <label>📦 Código de barras</label>
+            <input type="text" id="codigo" placeholder="Digite ou leia o código">
+        </div>
+
+        <div class="form-group">
+            <label>🏷️ Nome do produto</label>
+            <input type="text" id="nome" placeholder="Ex: Arroz, Maçã, Frango..." autocomplete="off">
+        </div>
+
+        <div class="double-group">
+            <div class="form-group">
+                <label>⚖️ Tipo</label>
+                <select id="tipo">
+                    <option value="unitario">📦 Unitário</option>
+                    <option value="quilo">⚖️ Por Quilo (kg)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="qtdLabel">🔢 Quantidade</label>
+                <input type="number" id="quantidade" placeholder="Ex: 2" step="0.01" value="1">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>💰 Valor (R$)</label>
+            <input type="number" id="valor" placeholder="0,00" step="0.01">
+        </div>
+
+        <button class="btn-add" onclick="adicionarProduto()">
+            ➕ Adicionar à lista
+        </button>
+
+        <!-- Lista de produtos -->
+        <div class="lista-header">
+            <h3>🛍️ Produtos adicionados</h3>
+            <div class="produtos-count" id="produtosCount">0 itens</div>
+        </div>
+        <div class="lista" id="lista"></div>
+
+        <!-- Total e ações -->
+        <div class="total-card">
+            <div class="total-label">TOTAL DA COMPRA</div>
+            <div class="total-value">R$ <span id="total">0.00</span></div>
+        </div>
+        
+        <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+            <button class="btn-clear" onclick="limparListaCompleta()">
+                🗑️ Limpar lista
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Estado do sistema
+let total = 0;
+let produtos = []; // array de objetos para gerenciar remoção
+let html5QrCode = null;
+let leitorAtivo = false;
+let currentCameraId = null;
+
+// Elementos DOM
+const codigoInput = document.getElementById("codigo");
+const nomeInput = document.getElementById("nome");
+const tipoSelect = document.getElementById("tipo");
+const quantidadeInput = document.getElementById("quantidade");
+const valorInput = document.getElementById("valor");
+const listaDiv = document.getElementById("lista");
+const totalSpan = document.getElementById("total");
+const produtosCountSpan = document.getElementById("produtosCount");
+const readerDiv = document.getElementById("reader");
+const readerContainer = document.getElementById("readerContainer");
+const cameraStatusSpan = document.getElementById("cameraStatus");
+const startCamBtn = document.getElementById("startCamBtn");
+const stopCamBtn = document.getElementById("stopCamBtn");
+
+// Atualiza label da quantidade conforme tipo
+function atualizarLabelQuantidade() {
+    const tipo = tipoSelect.value;
+    const qtdLabel = document.getElementById("qtdLabel");
+    if (tipo === "quilo") {
+        qtdLabel.innerHTML = "⚖️ Peso (kg)";
+        quantidadeInput.placeholder = "Ex: 1.5 kg";
+    } else {
+        qtdLabel.innerHTML = "🔢 Quantidade";
+        quantidadeInput.placeholder = "Ex: 3 unidades";
+    }
+}
+tipoSelect.addEventListener("change", atualizarLabelQuantidade);
+atualizarLabelQuantidade();
+
+// Função para renderizar a lista completa
+function renderizarLista() {
+    if (!listaDiv) return;
+    
+    if (produtos.length === 0) {
+        listaDiv.innerHTML = '<div style="text-align: center; padding: 30px; color: #a0aec0;">✨ Nenhum produto adicionado</div>';
+        produtosCountSpan.innerText = "0 itens";
+        return;
+    }
+    
+    listaDiv.innerHTML = "";
+    produtos.forEach((prod, index) => {
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "item";
+        
+        const tipoExibicao = prod.tipo === "quilo" ? "Por Quilo (kg)" : "Unitário";
+        const quantidadeTexto = prod.tipo === "quilo" ? `${prod.quantidade.toFixed(3)} kg` : `${prod.quantidade} unidade(s)`;
+        
+        itemDiv.innerHTML = `
+            <div class="item-header">
+                <span class="item-nome">${escapeHtml(prod.nome)}</span>
+                <button class="item-remove" data-index="${index}" title="Remover item">✕</button>
+            </div>
+            <div class="item-details">
+                <span>📌 ${prod.codigo || "Sem código"}</span>
+                <span>${tipoExibicao}</span>
+                <span>${quantidadeTexto}</span>
+                <span>R$ ${prod.valorUnitario.toFixed(2)} / un.</span>
+            </div>
+            <div class="item-subtotal">
+                Subtotal: R$ ${prod.subtotal.toFixed(2)}
+            </div>
+        `;
+        
+        listaDiv.appendChild(itemDiv);
+        
+        // Evento de remover
+        const removeBtn = itemDiv.querySelector(".item-remove");
+        if (removeBtn) {
+            removeBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                removerProduto(index);
+            });
+        }
+    });
+    
+    produtosCountSpan.innerText = `${produtos.length} ${produtos.length === 1 ? 'item' : 'itens'}`;
+}
+
+// Remover produto pelo índice
+function removerProduto(index) {
+    if (index >= 0 && index < produtos.length) {
+        const itemRemovido = produtos[index];
+        total -= itemRemovido.subtotal;
+        produtos.splice(index, 1);
+        
+        // Atualiza total na interface
+        totalSpan.innerText = total.toFixed(2);
+        renderizarLista();
+        
+        // Feedback sutil
+        mostrarNotificacao(`🗑️ ${itemRemovido.nome} removido`, "#e53e3e");
+    }
+}
+
+// Limpar toda a lista
+function limparListaCompleta() {
+    if (produtos.length === 0) return;
+    if (confirm("Deseja realmente limpar toda a lista de compras?")) {
+        produtos = [];
+        total = 0;
+        totalSpan.innerText = "0.00";
+        renderizarLista();
+        mostrarNotificacao("Lista esvaziada com sucesso", "#2b6cb0");
+    }
+}
+
+// Função para adicionar produto (centralizada)
+function adicionarProduto() {
+    let codigo = codigoInput.value.trim();
+    let nome = nomeInput.value.trim();
+    let tipo = tipoSelect.value;
+    let quantidade = parseFloat(quantidadeInput.value);
+    let valorUnitario = parseFloat(valorInput.value);
+    
+    // Validações
+    if (!nome) {
+        alert("⚠️ Por favor, informe o nome do produto");
+        nomeInput.focus();
+        return;
+    }
+    
+    if (isNaN(quantidade) || quantidade <= 0) {
+        alert("⚠️ Informe uma quantidade/peso válido (maior que zero)");
+        quantidadeInput.focus();
+        return;
+    }
+    
+    if (isNaN(valorUnitario) || valorUnitario <= 0) {
+        alert("⚠️ Informe um valor unitário válido (maior que zero)");
+        valorInput.focus();
+        return;
+    }
+    
+    const subtotal = quantidade * valorUnitario;
+    
+    // Criar objeto produto
+    const novoProduto = {
+        id: Date.now() + Math.random(),
+        codigo: codigo || "Manual",
+        nome: nome,
+        tipo: tipo,
+        quantidade: quantidade,
+        valorUnitario: valorUnitario,
+        subtotal: subtotal
+    };
+    
+    produtos.push(novoProduto);
+    total += subtotal;
+    
+    // Atualizar UI
+    totalSpan.innerText = total.toFixed(2);
+    renderizarLista();
+    
+    // Feedback positivo
+    mostrarNotificacao(`✅ ${nome} adicionado! R$ ${subtotal.toFixed(2)}`, "#48bb78");
+    
+    // Limpar campos (mantém código? limpa apenas nome, qtd e valor)
+    nomeInput.value = "";
+    quantidadeInput.value = "1";
+    valorInput.value = "";
+    codigoInput.value = "";
+    nomeInput.focus();
+    
+    // Pequena vibração se disponível
+    if (navigator.vibrate) navigator.vibrate(50);
+}
+
+// Notificação flutuante elegante
+function mostrarNotificacao(mensagem, cor) {
+    // Criar toast simples
+    const toast = document.createElement("div");
+    toast.innerText = mensagem;
+    toast.style.position = "fixed";
+    toast.style.bottom = "20px";
+    toast.style.left = "50%";
+    toast.style.transform = "translateX(-50%)";
+    toast.style.backgroundColor = cor;
+    toast.style.color = "white";
+    toast.style.padding = "12px 20px";
+    toast.style.borderRadius = "60px";
+    toast.style.fontWeight = "600";
+    toast.style.fontSize = "14px";
+    toast.style.zIndex = "9999";
+    toast.style.boxShadow = "0 10px 25px rgba(0,0,0,0.2)";
+    toast.style.backdropFilter = "blur(4px)";
+    toast.style.whiteSpace = "nowrap";
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "0.3s";
+        setTimeout(() => toast.remove(), 300);
+    }, 2000);
+}
+
+// Iniciar leitor de QR Code / Código de barras (câmera)
+async function iniciarLeitor() {
+    if (leitorAtivo) {
+        mostrarNotificacao("Leitor já está ativo", "#ed8936");
+        return;
+    }
+    
+    try {
+        // Limpar qualquer leitor anterior
+        if (html5QrCode) {
+            try { await html5QrCode.stop(); } catch(e) {}
+            html5QrCode = null;
+        }
+        
+        readerContainer.classList.add("active");
+        cameraStatusSpan.innerHTML = "🟡 Solicitando acesso à câmera...";
+        
+        const devices = await Html5Qrcode.getCameras();
+        if (!devices || devices.length === 0) {
+            alert("Nenhuma câmera encontrada neste dispositivo.");
+            cameraStatusSpan.innerHTML = "❌ Câmera não encontrada";
+            return;
+        }
+        
+        // Prioriza câmera traseira se existir (melhor para códigos)
+        let selectedCamera = devices[0];
+        for (let device of devices) {
+            if (device.label.toLowerCase().includes("back") || device.label.toLowerCase().includes("traseira")) {
+                selectedCamera = device;
+                break;
+            }
+        }
+        
+        currentCameraId = selectedCamera.id;
+        html5QrCode = new Html5Qrcode("reader");
+        
+        await html5QrCode.start(
+            currentCameraId,
+            {
+                fps: 12,
+                qrbox: { width: 280, height: 280 },
+                aspectRatio: 1.0
+            },
+            (decodedText) => {
+                // Sucesso na leitura
+                codigoInput.value = decodedText;
+                if (navigator.vibrate) navigator.vibrate(200);
+                mostrarNotificacao(`📸 Código lido: ${decodedText.substring(0, 20)}`, "#4299e1");
+                
+                // Foco no nome do produto após leitura
+                nomeInput.focus();
+                
+                // Parar leitor automaticamente para economia de bateria
+                setTimeout(() => {
+                    if (leitorAtivo) pararLeitor();
+                }, 800);
+            },
+            (errorMessage) => {
+                // Ignorar erros comuns de leitura (apenas debug silencioso)
+                // console.log(errorMessage);
+            }
+        );
+        
+        leitorAtivo = true;
+        cameraStatusSpan.innerHTML = "🟢 Câmera ativa - Aponte para o código de barras";
+        startCamBtn.disabled = true;
+        stopCamBtn.disabled = false;
+        
+    } catch (err) {
+        console.error(err);
+        alert("Erro ao acessar câmera: " + (err.message || "Permissão negada ou câmera indisponível"));
+        cameraStatusSpan.innerHTML = "❌ Falha na câmera";
+        readerContainer.classList.remove("active");
+        startCamBtn.disabled = false;
+    }
+}
+
+// Parar leitor
+async function pararLeitor() {
+    if (html5QrCode && leitorAtivo) {
+        try {
+            await html5QrCode.stop();
+            readerDiv.innerHTML = ""; // Limpa o canvas
+            leitorAtivo = false;
+            cameraStatusSpan.innerHTML = "📱 Câmera desligada";
+            readerContainer.classList.remove("active");
+            startCamBtn.disabled = false;
+            stopCamBtn.disabled = true;
+        } catch (e) {
+            console.warn("Er
